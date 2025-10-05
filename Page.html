@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LipSync MVP</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        video { width: 100%; max-width: 600px; margin-bottom: 10px; }
+        #captions { background: black; color: lime; padding: 10px; font-size: 18px; margin-top: 5px; min-height: 50px; }
+        button { padding: 10px 15px; margin-right: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<h1>LipSync'd</h1>
+
+<input type="file" id="videoInput" accept="video/*,audio/*">
+<br><br>
+<video id="videoPlayer" controls></video>
+<br>
+<button id="startBtn">Start Captions</button>
+<button id="stopBtn">Stop Captions</button>
+<div id="captions">Captions will appear here...</div>
+
+<script>
+    // Video file load
+    const videoInput = document.getElementById('videoInput');
+    const videoPlayer = document.getElementById('videoPlayer');
+
+    videoInput.addEventListener('change', () => {
+        const file = videoInput.files[0];
+        if(file){
+            const url = URL.createObjectURL(file);
+            videoPlayer.src = url;
+        }
+    });
+
+    // Speech Recognition
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    const captionsDiv = document.getElementById('captions');
+
+    recognition.onresult = (event) => {
+        let transcript = '';
+        for(let i = event.resultIndex; i < event.results.length; i++){
+            transcript += event.results[i][0].transcript + ' ';
+        }
+        captionsDiv.textContent = transcript;
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+        recognition.start();
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+        recognition.stop();
+    });
+</script>
+
+</body>
+</html>
